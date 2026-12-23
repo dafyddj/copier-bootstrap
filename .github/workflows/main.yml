@@ -49,26 +49,32 @@ jobs:
       - name: Run `texttest`
         run: uv run texttest -b
   results:
-    name: Collect results
+    name: Collect${{ github.event_name == 'push' && ' push' || '' }} results
     permissions:
-      contents: write
-      issues: write
-      pull-requests: write
       checks: read
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: poseidon/wait-for-status-checks@e7e24423722c5b8e97a6dd5848827d2a412f812d # v0.7.0
         with:
-          ignore: Collect results
+          ignore: >
+            Collect results,
+            Collect push results,
           token: ${{ secrets.GITHUB_TOKEN }}
+  release:
+    name: Release
+    needs:
+      - results
+    # Only run on branch refs, which is a requirement of PSR
+    if: startsWith(github.ref, 'refs/heads/')
+    permissions:
+      contents: write
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: docker://ghcr.io/codfish/semantic-release-action@sha256:c6a4e05d93f73f2870887434c1286df7a23a55770be16cb826b6e2432f92e650 # v5.0.0
+      - id: release
+        uses: python-semantic-release/python-semantic-release@b700dbeb1f431a0fcc30a79f3f0869407fe07278 # v10.7.0
         with:
-          plugins: |
-            [ "@semantic-release/commit-analyzer",
-              "@semantic-release/release-notes-generator",
-              "@semantic-release/github"
-            ]
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          changelog: false
+          github_token: ${{ secrets.GITHUB_TOKEN }}
