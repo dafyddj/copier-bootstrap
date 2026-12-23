@@ -40,3 +40,4 @@ stderr:conflict
 stderr:identical
 stderr:overwrite
 stderr:skip
+uv_lock:package.metadata.requires-dev{LINES 99999}
