@@ -39,7 +39,7 @@ jobs:
         with:
           fetch-depth: 0      # `copier` prefers full-history clones
           submodules: true
-      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
+      - uses: jdx/mise-action@bc30249b41c81d3b2b854c6d75811b645312ae9f # v5.9.1
       - name: Debug on runner (When re-run with "Enable debug logging" checked)
         if: runner.debug
         uses: owenthereal/action-upterm@6c2d60e09009f59cb4c45c88767c78701f14d121 # v2.8.1
